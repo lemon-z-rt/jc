@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>世界杯竞彩智能辅助分析系统</title>
+  <!-- 引入谷歌字体 & FontAwesome 图标库 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- 引入 Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- 引入本地样式表 -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="container">
+    <!-- 头部栏 -->
+    <header>
+      <div class="header-content">
+        <div class="logo-area">
+          <i class="fa-solid fa-trophy logo-icon"></i>
+          <div class="logo-text">
+            <h1>WORLD CUP JC HELPER</h1>
+            <p>世界杯竞彩智能辅助预测系统</p>
+          </div>
+        </div>
+        <div class="header-badge">
+          <i class="fa-solid fa-circle-dot"></i>
+          <span>2026 世界杯数据分析引擎已装载</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 核心网格布局 -->
+    <div class="grid-layout">
+      
+      <!-- 左栏：规则权重设置与雷达图 -->
+      <div class="weight-section">
+        
+        <!-- 权重配置面板 -->
+        <div class="glass-card">
+          <div class="panel-title">
+            <i class="fa-solid fa-sliders"></i>
+            <span>分析维度权重配置</span>
+          </div>
+          
+          <!-- 预设模板一键选择 -->
+          <div style="margin-bottom: 20px;">
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px;">快速规则预设模板</p>
+            <div class="preset-templates">
+              <button class="btn-preset active" id="preset-balanced" onclick="applyPreset('balanced')">
+                <i class="fa-solid fa-scale-balanced"></i>均衡大盘型
+              </button>
+              <button class="btn-preset" id="preset-strength" onclick="applyPreset('strength')">
+                <i class="fa-solid fa-crown"></i>实力统治型
+              </button>
+              <button class="btn-preset" id="preset-counter" onclick="applyPreset('counter')">
+                <i class="fa-solid fa-bolt"></i>防守反击型
+              </button>
+              <button class="btn-preset" id="preset-iron" onclick="applyPreset('iron')">
+                <i class="fa-solid fa-shield-halved"></i>铁血杯赛型
+              </button>
+            </div>
+          </div>
+
+          <!-- 各维度滑块组 -->
+          <div class="slider-group">
+            <!-- 赔率 -->
+            <div class="slider-item">
+              <div class="slider-info">
+                <span class="slider-label"><i class="fa-solid fa-percent" style="color: #60a5fa;"></i> 赔率偏好 (机构看好)</span>
+                <span class="slider-value-badge" id="val-odds">60%</span>
+              </div>
+              <input type="range" id="slide-odds" min="0" max="100" value="60" oninput="updateWeight('odds', this.value)">
+            </div>
+            <!-- 主力 -->
+            <div class="slider-item">
+              <div class="slider-info">
+                <span class="slider-label"><i class="fa-solid fa-user-tie" style="color: #fca5a5;"></i> 主力球员能力</span>
+                <span class="slider-value-badge" id="val-keyPlayers">90%</span>
+              </div>
+              <input type="range" id="slide-keyPlayers" min="0" max="100" value="90" oninput="updateWeight('keyPlayers', this.value)">
+            </div>
+            <!-- 爆点 -->
+            <div class="slider-item">
+              <div class="slider-info">
+                <span class="slider-label"><i class="fa-solid fa-fire" style="color: #fdba74;"></i> 进攻爆点 (尖刀实力)</span>
+                <span class="slider-value-badge" id="val-spark">85%</span>
+              </div>
+              <input type="range" id="slide-spark" min="0" max="100" value="85" oninput="updateWeight('spark', this.value)">
+            </div>
+            <!-- 战意 -->
+            <div class="slider-item">
+              <div class="slider-info">
+                <span class="slider-label"><i class="fa-solid fa-flag" style="color: #fde047;"></i> 比赛战意 (斗志决心)</span>
+                <span class="slider-value-badge" id="val-motivation">80%</span>
+              </div>
+              <input type="range" id="slide-motivation" min="0" max="100" value="80" oninput="updateWeight('motivation', this.value)">
+            </div>
+            <!-- 阵型 -->
+            <div class="slider-item">
+              <div class="slider-info">
+                <span class="slider-label"><i class="fa-solid fa-chess-board" style="color: #c084fc;"></i> 比赛阵型契合度</span>
+                <span class="slider-value-badge" id="val-formation">60%</span>
+              </div>
+              <input type="range" id="slide-formation" min="0" max="100" value="60" oninput="updateWeight('formation', this.value)">
+            </div>
+            <!-- 定位球 -->
+            <div class="slider-item">
+              <div class="slider-info">
+                <span class="slider-label"><i class="fa-solid fa-bullseye" style="color: #38bdf8;"></i> 定位球得分能力</span>
+                <span class="slider-value-badge" id="val-setPiece">50%</span>
+              </div>
+              <input type="range" id="slide-setPiece" min="0" max="100" value="50" oninput="updateWeight('setPiece', this.value)">
+            </div>
+            <!-- 舆论 -->
+            <div class="slider-item">
+              <div class="slider-info">
+                <span class="slider-label"><i class="fa-solid fa-comments" style="color: #f472b6;"></i> 场外舆论支持度</span>
+                <span class="slider-value-badge" id="val-opinion">40%</span>
+              </div>
+              <input type="range" id="slide-opinion" min="0" max="100" value="40" oninput="updateWeight('opinion', this.value)">
+            </div>
+            <!-- 红黄牌 -->
+            <div class="slider-item">
+              <div class="slider-info">
+                <span class="slider-label"><i class="fa-solid fa-square" style="color: var(--danger);"></i> 红黄牌纪律风险</span>
+                <span class="slider-value-badge" id="val-cards">30%</span>
+              </div>
+              <input type="range" id="slide-cards" min="0" max="100" value="30" oninput="updateWeight('cards', this.value)">
+            </div>
+          </div>
+        </div>
+
+        <!-- 权重图表可视化 -->
+        <div class="glass-card">
+          <div class="panel-title">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span>规则权重雷达图</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="weightRadarChart"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 右栏：核心控制台与结果生成 -->
+      <div class="console-section">
+        
+        <!-- 比赛模拟配置面板 -->
+        <div class="glass-card">
+          <div class="panel-title">
+            <i class="fa-solid fa-gamepad"></i>
+            <span>对局球队与数据微调</span>
+          </div>
+
+          <!-- 在线数据与 API 同步 -->
+          <div class="scraped-matches-container" id="scraped-matches-area" style="margin-bottom: 20px; background: rgba(5, 117, 230, 0.06); padding: 16px; border-radius: var(--radius-md); border: 1px solid rgba(5, 117, 230, 0.15);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-network-wired" style="color: #60a5fa;"></i>
+                <span style="font-size: 0.85rem; font-weight: 700; color: #ffffff;">在线 API 实况对决同步</span>
+              </div>
+              <span id="api-status" style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">本地模式</span>
+            </div>
+
+            <!-- 数据源与密钥配置 -->
+            <div style="display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 12px;" id="api-config-grid">
+              <div>
+                <label style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-bottom: 4px;">选择数据源</label>
+                <select id="api-source-select" class="team-select" style="font-size: 0.8rem; padding: 8px 12px; height: 36px;" onchange="toggleApiKeyInput(this.value)">
+                  <option value="offline">本地离线完美数据源 (100%稳定 - 免密钥全赛程)</option>
+                  <option value="today">今日热门实况源 (免密钥 - 实时模拟热身赛)</option>
+                  <option value="lottery">中国体彩官方源 (免密钥 - 实时代理抓取竞彩)</option>
+                  <option value="apifootball">API-Football (专业实况源 - 需秘钥)</option>
+                </select>
+              </div>
+              <div id="api-key-wrapper" style="display: none;">
+                <label style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-bottom: 4px;">API Key (api-sports.io)</label>
+                <input type="password" id="api-key-input" class="team-select" style="font-size: 0.8rem; padding: 8px 12px; height: 36px;" placeholder="在此粘贴您的免费 API Key">
+                <span style="font-size: 0.68rem; color: var(--text-muted); margin-top: 4px; display:block;">免费密钥申请地址: <a href="https://dashboard.api-football.com/" target="_blank" style="color: #60a5fa; text-decoration: none;">api-sports.io</a></span>
+              </div>
+            </div>
+
+            <!-- 同步按钮 -->
+            <button class="btn-preset" id="btn-sync-api" style="width: 100%; padding: 10px; background: rgba(5, 117, 230, 0.15); border-color: var(--accent-blue); color: #ffffff; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; gap: 8px;" onclick="syncFromSportsApi()">
+              <i class="fa-solid fa-arrows-rotate"></i> 一键同步今日实况赛事
+            </button>
+
+            <!-- 赛事选择 dropdown -->
+            <div id="api-matches-dropdown-wrapper" style="display: block;">
+              <label style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-bottom: 6px;">🎯 选择已同步的对局 (自动导入赔率)</label>
+              <select id="scraped-match-select" class="team-select" style="max-width: 100%; font-size: 0.8rem; padding: 8px 12px; height: 36px;" onchange="loadScrapedMatch(this.value)">
+                <option value="">-- 选择今日实况对局 --</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 快速对局预设 -->
+          <div class="quick-matches" style="margin-bottom: 20px;">
+            <span>经典对局预设:</span>
+            <button class="btn-match-preset" onclick="loadClassicMatch(0)">阿法争霸 (决赛复刻)</button>
+            <button class="btn-match-preset" onclick="loadClassicMatch(1)">巴克之战 (矛与盾)</button>
+            <button class="btn-match-preset" onclick="loadClassicMatch(2)">西日控球 (传控博弈)</button>
+            <button class="btn-match-preset" onclick="loadClassicMatch(3)">英德大战 (传统宿敌)</button>
+            <button class="btn-match-preset" style="background: rgba(0, 242, 96, 0.08); border-color: var(--primary); color: var(--primary); font-weight: 600;" onclick="createCustomMatchup()">
+              <i class="fa-solid fa-plus"></i> 手动新建任意对阵
+            </button>
+          </div>
+
+          <!-- 核心对决面板 -->
+          <div class="match-up-panel">
+            <!-- 主队选择 -->
+            <div class="team-slot left">
+              <div class="team-select-wrapper">
+                <label style="font-size: 0.75rem; color: var(--text-muted); display:block; margin-bottom: 5px;">主队 / 强队 A</label>
+                <select id="home-team-select" class="team-select" onchange="selectTeam('home', this.value)">
+                  <!-- 动态加载 -->
+                </select>
+              </div>
+              <div class="team-card-display" id="home-team-card">
+                <div class="team-shield" id="home-shield" style="background-color: #75AADB">ARG</div>
+                <div class="team-info-quick">
+                  <span class="team-name-big" id="home-name">阿根廷</span>
+                  <span class="team-desc-mini" id="home-desc">传控打法，梅西领衔，主力阵容默契</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- VS -->
+            <div class="vs-badge"></div>
+
+            <!-- 客队选择 -->
+            <div class="team-slot right">
+              <div class="team-select-wrapper">
+                <label style="font-size: 0.75rem; color: var(--text-muted); display:block; margin-bottom: 5px;">客队 / 劲旅 B</label>
+                <select id="away-team-select" class="team-select" onchange="selectTeam('away', this.value)">
+                  <!-- 动态加载 -->
+                </select>
+              </div>
+              <div class="team-card-display" id="away-team-card">
+                <div class="team-shield" id="away-shield" style="background-color: #002395">FRA</div>
+                <div class="team-info-quick">
+                  <span class="team-name-big" id="away-name">法国</span>
+                  <span class="team-desc-mini" id="away-desc">反击犀利，姆巴佩绝对进攻爆点</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 选项卡：微调数据 -->
+          <div class="tweak-tabs" style="margin-top: 24px;">
+            <button class="tab-btn active" id="tab-btn-home" onclick="switchTweakTab('home')">
+              <i class="fa-solid fa-sliders"></i> <span id="tab-home-label">阿根廷 参数微调</span>
+            </button>
+            <button class="tab-btn" id="tab-btn-away" onclick="switchTweakTab('away')">
+              <i class="fa-solid fa-sliders"></i> <span id="tab-away-label">法国 参数微调</span>
+            </button>
+          </div>
+
+          <!-- 微调内容面板 -->
+          <div id="tweak-panel" class="tweak-container">
+            <!-- 实力因子微调 -->
+            <div class="tweak-card">
+              <div class="tweak-card-title">
+                <i class="fa-solid fa-circle-nodes"></i>能力值因子微调 (1-10分)
+              </div>
+              <div class="tweak-sliders">
+                <div class="slider-item">
+                  <div class="slider-info">
+                    <span class="slider-label">赔率实力折算分</span>
+                    <span class="slider-value-badge" id="tweak-val-odds">8.8</span>
+                  </div>
+                  <input type="range" id="tweak-slide-odds" min="1" max="10" step="0.1" value="8.8" oninput="onTweakInput('oddsScore', this.value)">
+                </div>
+                <div class="slider-item">
+                  <div class="slider-info">
+                    <span class="slider-label">主力球员状态</span>
+                    <span class="slider-value-badge" id="tweak-val-keyPlayer">9.2</span>
+                  </div>
+                  <input type="range" id="tweak-slide-keyPlayer" min="1" max="10" step="0.1" value="9.2" oninput="onTweakInput('keyPlayerScore', this.value)">
+                </div>
+                <div class="slider-item">
+                  <div class="slider-info">
+                    <span class="slider-label">前场进攻爆点</span>
+                    <span class="slider-value-badge" id="tweak-val-spark">9.0</span>
+                  </div>
+                  <input type="range" id="tweak-slide-spark" min="1" max="10" step="0.1" value="9.0" oninput="onTweakInput('sparkScore', this.value)">
+                </div>
+                <div class="slider-item">
+                  <div class="slider-info">
+                    <span class="slider-label">定位球得分威胁</span>
+                    <span class="slider-value-badge" id="tweak-val-setPiece">8.8</span>
+                  </div>
+                  <input type="range" id="tweak-slide-setPiece" min="1" max="10" step="0.1" value="8.8" oninput="onTweakInput('setPieceScore', this.value)">
+                </div>
+              </div>
+            </div>
+
+            <!-- 意志/纪律与阵型微调 -->
+            <div class="tweak-card">
+              <div class="tweak-card-title">
+                <i class="fa-solid fa-heart-pulse"></i>战术/纪律/意志微调
+              </div>
+              <div class="tweak-sliders">
+                <div class="slider-item">
+                  <div class="slider-info">
+                    <span class="slider-label">比赛战意/斗志</span>
+                    <span class="slider-value-badge" id="tweak-val-motivation">8.5</span>
+                  </div>
+                  <input type="range" id="tweak-slide-motivation" min="1" max="10" step="0.1" value="8.5" oninput="onTweakInput('motivationScore', this.value)">
+                </div>
+                <div class="slider-item">
+                  <div class="slider-info">
+                    <span class="slider-label">红黄牌犯规风险</span>
+                    <span class="slider-value-badge" id="tweak-val-cards">3.5</span>
+                  </div>
+                  <input type="range" id="tweak-slide-cards" min="1" max="10" step="0.1" value="3.5" oninput="onTweakInput('cardsRisk', this.value)">
+                </div>
+                <div class="slider-item">
+                  <div class="slider-info">
+                    <span class="slider-label">舆论支持/心理状态</span>
+                    <span class="slider-value-badge" id="tweak-val-opinion">9.0</span>
+                  </div>
+                  <input type="range" id="tweak-slide-opinion" min="1" max="10" step="0.1" value="9.0" oninput="onTweakInput('opinionScore', this.value)">
+                </div>
+                
+                <!-- 阵型调整 -->
+                <div class="formation-selector-group" style="margin-top: 5px;">
+                  <label for="tweak-select-formation"><i class="fa-solid fa-chess-pawn"></i> 本场比赛阵型</label>
+                  <select id="tweak-select-formation" class="formation-select" onchange="onTweakInput('formation', this.value)">
+                    <option value="4-3-3">4-3-3 (强攻拉扯)</option>
+                    <option value="4-2-3-1">4-2-3-1 (攻守均衡)</option>
+                    <option value="3-5-2">3-5-2 (中场压迫)</option>
+                    <option value="5-4-1">5-4-1 (防守反击)</option>
+                    <option value="4-4-2">4-4-2 (传统两翼)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 一键推荐大按钮 -->
+          <button class="btn-primary" style="margin-top: 24px;" onclick="runPrediction()">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> 依据我的规则生成竞彩赛事分析与推荐
+          </button>
+        </div>
+
+        <!-- 推荐分析报告与结果显示面板 -->
+        <div class="glass-card results-card" id="results-panel" style="display:none;">
+          <div class="panel-title">
+            <i class="fa-solid fa-square-poll-horizontal" style="color: var(--secondary)"></i>
+            <span>智能推荐计算结果</span>
+          </div>
+
+          <!-- 胜平负概率条 -->
+          <div class="probability-section">
+            <div class="prob-title-row">
+              <span>比赛概率分布模型 (Neutral Ground)</span>
+              <span style="font-family: 'Orbitron'; font-weight:700; color: var(--primary);">综合实力分: <span id="score-home">8.2</span> vs <span id="score-away">7.8</span></span>
+            </div>
+            
+            <div class="prob-container">
+              <div id="prob-bar-home" class="prob-bar home" style="width: 45%;">45%</div>
+              <div id="prob-bar-draw" class="prob-bar draw" style="width: 25%;">25%</div>
+              <div id="prob-bar-away" class="prob-bar away" style="width: 30%;">30%</div>
+            </div>
+
+            <div class="prob-legend">
+              <div class="legend-item"><div class="legend-color home"></div><span id="legend-label-home">主队胜</span></div>
+              <div class="legend-item"><div class="legend-color draw"></div><span>双方战平</span></div>
+              <div class="legend-item"><div class="legend-color away"></div><span id="legend-label-away">客队胜</span></div>
+            </div>
+          </div>
+
+          <!-- 精选竞彩推荐标签 -->
+          <div class="recommend-tags-grid">
+            <!-- 核心推荐 -->
+            <div class="rec-tag-box primary-rec">
+              <div class="rec-tag-icon"><i class="fa-solid fa-award"></i></div>
+              <div class="rec-tag-info">
+                <span class="rec-tag-label">核心竞彩推荐</span>
+                <span class="rec-tag-value" id="rec-val-main">主胜</span>
+              </div>
+            </div>
+            <!-- 防冷门推荐 -->
+            <div class="rec-tag-box">
+              <div class="rec-tag-icon"><i class="fa-solid fa-shield"></i></div>
+              <div class="rec-tag-info">
+                <span class="rec-tag-label">双选防冷选项</span>
+                <span class="rec-tag-value" id="rec-val-sub">平/主胜</span>
+              </div>
+            </div>
+            <!-- 让球选项 -->
+            <div class="rec-tag-box highlight">
+              <div class="rec-tag-icon"><i class="fa-solid fa-scale-unbalanced"></i></div>
+              <div class="rec-tag-info">
+                <span class="rec-tag-label">让球盘方向预测 (<span id="handicap-val">0</span>)</span>
+                <span class="rec-tag-value" id="rec-val-handicap">让胜</span>
+              </div>
+            </div>
+            <!-- 进球数与信心度 -->
+            <div class="rec-tag-box">
+              <div class="rec-tag-icon"><i class="fa-solid fa-futbol"></i></div>
+              <div class="rec-tag-info">
+                <span class="rec-tag-label">总进球预估 & 信心度</span>
+                <span class="rec-tag-value" id="rec-val-goals">2-3球 (中等)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 文字报告 -->
+          <p style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; margin-bottom: 8px;">
+            <i class="fa-solid fa-file-invoice"></i> 专家级竞彩深度剖析报告
+          </p>
+          <div class="report-content-box" id="report-content">
+            <!-- 动态生成报告 -->
+          </div>
+
+          <!-- 保存记录操作 -->
+          <div class="card-actions">
+            <button class="btn-secondary" onclick="saveToHistory()">
+              <i class="fa-solid fa-floppy-disk"></i> 保存本条预测分析
+            </button>
+            <button class="btn-secondary" onclick="window.print()">
+              <i class="fa-solid fa-print"></i> 导出/打印预测海报
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- 底部：历史推荐归一档 -->
+    <div class="history-section">
+      <div class="history-header">
+        <h2 style="font-size: 1.2rem; font-weight: 700; display:flex; align-items:center; gap:8px;">
+          <i class="fa-solid fa-clock-rotate-left" style="color: var(--accent-blue)"></i>
+          历史推荐归档
+        </h2>
+        <button class="btn-clear" onclick="clearHistory()">
+          <i class="fa-solid fa-trash-can"></i>清空归档
+        </button>
+      </div>
+
+      <div class="history-list" id="history-container">
+        <!-- 历史项目卡动态加载 -->
+        <div class="empty-history">
+          <i class="fa-regular fa-folder-open"></i>
+          暂无历史预测归档。调整规则，在右侧生成推荐后，点击“保存本条预测分析”将在此处归档。
+        </div>
+      </div>
+    </div>
+
+    <!-- 说明说明书 -->
+    <div class="info-accordion">
+      <h3><i class="fa-solid fa-circle-question" style="color: var(--primary);"></i> 使用指南与推荐生成规则说明</h3>
+      <p><strong>1. 全因子智能推荐：</strong>本系统基于分析师决策模型。左侧滑动滑块可以设置规则偏好（如更加侧重“球员状态”还是“指数赔率”）。总权重系统会自动进行科学的百分比归一化。</p>
+      <p><strong>2. 阵型克制效应：</strong>根据阵型克制矩阵（4-3-3压制4-4-2，4-2-3-1扼杀4-3-3，5-4-1大巴反噬压上阵容等），系统自动计算战术倾向分数，并为推荐结果贡献浮动优势值。</p>
+      <p><strong>3. 手动微调与定制对阵：</strong>您可以选择预设强队，并在底部的“微调面板”中随时更改当场比赛的伤病、舆论或某队临时调整的战术阵型。系统会极速计算出全新的竞彩走势推荐。</p>
+    </div>
+
+  </div>
+
+  <!-- 引入本地逻辑处理及数据绑定 -->
+  <script src="teams_data.js"></script>
+  <script src="active_matches.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
